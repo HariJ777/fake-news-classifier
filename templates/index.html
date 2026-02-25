@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FakeGuard — AI Fake News Detector</title>
+  <meta name="description" content="FakeGuard uses AI to instantly classify any news article or headline as real or fake with confidence scores." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🛡️</span>
+        <div>
+          <span class="logo-title">FakeGuard</span>
+          <span class="logo-tagline">AI Fake News Detector</span>
+        </div>
+      </div>
+      <div class="header-info">
+        <span class="tech-badge">TF-IDF + Logistic Regression</span>
+        <div id="model-status" class="status-dot loading" title="Checking model…">
+          <span class="dot"></span><span>Checking…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main-grid">
+
+    <!-- LEFT: Analyser panel -->
+    <section class="analyser-panel">
+
+      <div class="panel-card">
+        <h1 class="panel-title">Analyse News Article</h1>
+        <p class="panel-subtitle">Paste a headline or full article text below. Our AI will classify it instantly.</p>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="news-input"
+            placeholder="Paste your news article or headline here…"
+            maxlength="5000"
+            aria-label="News article text"
+            spellcheck="true"
+          ></textarea>
+          <div class="textarea-footer">
+            <span id="char-count" class="char-count">0 / 5000</span>
+            <button id="clear-btn" class="icon-btn" title="Clear" aria-label="Clear text">✕</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="sample-btn" class="btn btn-ghost" aria-label="Load a sample article">
+            🎲 Try a Sample
+          </button>
+          <button id="analyze-btn" class="btn btn-primary" aria-label="Analyse article">
+            <span class="btn-text">Analyse</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <div id="error-msg" class="error-banner" aria-live="polite" style="display:none;"></div>
+      </div>
+
+      <!-- Result card (hidden until analysis) -->
+      <div id="result-card" class="result-card hidden" aria-live="polite">
+        <div class="result-header">
+          <div class="result-label-wrap">
+            <span id="result-icon" class="result-icon"></span>
+            <div>
+              <div class="result-label-title">Verdict</div>
+              <div id="result-label" class="result-label"></div>
+            </div>
+          </div>
+          <div class="confidence-ring-wrap">
+            <svg class="confidence-ring" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+              <circle class="ring-bg" cx="40" cy="40" r="34" />
+              <circle id="ring-fill" class="ring-fill" cx="40" cy="40" r="34"
+                stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+            </svg>
+            <div class="ring-label">
+              <span id="ring-pct">0%</span>
+              <span class="ring-sub">confidence</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prob-bars">
+          <div class="prob-row">
+            <span class="prob-name real">REAL</span>
+            <div class="prob-bar-bg">
+              <div id="bar-real" class="prob-bar-fill real" style="width:0%"></div>
+            </div>
+            <span id="pct-real" class="prob-pct">0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-name fake">FAKE</span>
+            <div class="prob-bar-bg">
+              <div id="bar-fake" class="prob-bar-fill fake" style="width:0%"></div>
+            </div>
+            <span id="pct-fake" class="prob-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="result-meta">
+          <span id="meta-words" class="meta-chip">— words</span>
+          <button id="copy-btn" class="icon-btn copy" title="Copy result" aria-label="Copy result to clipboard">📋 Copy</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: History panel -->
+    <aside class="history-panel">
+      <div class="panel-card history-card">
+        <div class="history-header">
+          <h2 class="panel-title small">Analysis History</h2>
+          <button id="clear-history-btn" class="icon-btn" title="Clear history" aria-label="Clear analysis history">🗑️</button>
+        </div>
+        <ul id="history-list" class="history-list" aria-label="Analysis history">
+          <li class="history-empty" id="history-empty">
+            <span class="history-empty-icon">📋</span>
+            <span>Your analyses will appear here.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- How it works -->
+      <div class="panel-card how-card">
+        <h2 class="panel-title small">How It Works</h2>
+        <ol class="how-list">
+          <li>
+            <span class="how-num">1</span>
+            <span><strong>Input</strong> a news article headline or body text.</span>
+          </li>
+          <li>
+            <span class="how-num">2</span>
+            <span><strong>TF-IDF</strong> converts the text into weighted feature vectors.</span>
+          </li>
+          <li>
+            <span class="how-num">3</span>
+            <span><strong>Logistic Regression</strong> classifies using learned word patterns.</span>
+          </li>
+          <li>
+            <span class="how-num">4</span>
+            <span>You get a <strong>REAL / FAKE verdict</strong> with a confidence score.</span>
+          </li>
+        </ol>
+        <div class="disclaimer">
+          ⚠️ This tool is for educational purposes. Always verify news through trusted sources.
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden" aria-hidden="true">
+    <div class="spinner"></div>
+    <span>Analysing…</span>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
